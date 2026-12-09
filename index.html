@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0055A2" />
+  <meta name="description" content="CS 149 Operating Systems final exam practice: quizzes, flashcards and timed mock exams." />
+  <title>CS 149 Final Practice</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230055A2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='26' fill='white'%3E149%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="flashcards.css" />
+  <link rel="stylesheet" href="exam.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button id="btn-brand" class="brand" type="button" aria-label="Go to home">
+        <span class="brand-badge">149</span>
+        <span class="brand-text">
+          <strong>CS 149 Practice</strong>
+        </span>
+      </button>
+      <div class="topbar-actions">
+        <button id="btn-resources" class="icon-btn" type="button" title="Study resources &amp; disclaimer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="hide-xs">Resources</span>
+        </button>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== HOME / BUILDER VIEW ==================== -->
+    <section id="view-home" class="view">
+      <div id="disclaimer-banner" class="disclaimer-banner" role="note">
+        <div class="disclaimer-body">
+          <strong>Disclaimer:</strong> This practice app is a supplementary study aid only. Questions covered here are <em>not indicative of the actual final exam</em> and do not replicate its exact format, difficulty, content, or conditions. Rely on official lecture slides, Canvas quizzes, assignments, and past midterms as primary sources.
+        </div>
+        <button id="btn-dismiss-disclaimer" class="close-btn" type="button" aria-label="Dismiss disclaimer">&times;</button>
+      </div>
+
+      <div class="stats-strip" id="stats-strip">
+        <div class="stat-pill">
+          <span class="stat-val" id="stat-total">0</span>
+          <span class="stat-lbl">Questions in bank</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-val" id="stat-answered">0</span>
+          <span class="stat-lbl">Answered</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-val" id="stat-accuracy">0%</span>
+          <span class="stat-lbl">Accuracy</span>
+        </div>
+        <button id="btn-drill-missed" class="stat-pill stat-action hidden" type="button">
+          <span class="stat-val" id="stat-missed">0</span>
+          <span class="stat-lbl">Drill Missed &rarr;</span>
+        </button>
+      </div>
+
+      <div class="mode-grid" role="tablist" aria-label="Study modes">
+        <button class="mode-card active" data-mode="quiz" role="tab" aria-selected="true" type="button">
+          <span class="mode-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <span class="mode-title">Practice Quiz</span>
+          <span class="mode-desc">Answer, then see why and which slides to review</span>
+        </button>
+
+        <button class="mode-card" data-mode="flashcards" role="tab" aria-selected="false" type="button">
+          <span class="mode-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </span>
+          <span class="mode-title">Flashcards</span>
+          <span class="mode-desc">Flip a card, then mark it Got it or Still learning</span>
+        </button>
+
+        <button class="mode-card" data-mode="exam" role="tab" aria-selected="false" type="button">
+          <span class="mode-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <span class="mode-title">Timed Exam</span>
+          <span class="mode-desc">On the clock, graded when you submit</span>
+        </button>
+      </div>
+
+      <!-- PRACTICE / FLASHCARD FILTER BUILDER -->
+      <div id="builder-custom" class="panel">
+        <div class="panel-header">
+          <h2 id="builder-heading">Build your Practice Quiz</h2>
+          <span id="matching-badge" class="match-badge">0 matching</span>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Exam Section Priority</label>
+          <div class="seg-group" id="filter-era">
+            <button type="button" class="seg-btn active" data-value="all">All Material</button>
+            <button type="button" class="seg-btn" data-value="post-m2">Paging Onwards (60 to 70%)</button>
+            <button type="button" class="seg-btn" data-value="earlier">Earlier Material (30 to 40%)</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group">
+            <label class="filter-label">Question Type</label>
+            <div class="seg-group" id="filter-kind">
+              <button type="button" class="seg-btn active" data-value="all">All</button>
+              <button type="button" class="seg-btn" data-value="coding">Coding (C)</button>
+              <button type="button" class="seg-btn" data-value="conceptual">Conceptual</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Format</label>
+            <div class="seg-group" id="filter-format">
+              <button type="button" class="seg-btn active" data-value="all">All</button>
+              <button type="button" class="seg-btn" data-value="mc">MC</button>
+              <button type="button" class="seg-btn" data-value="tf">T / F</button>
+              <button type="button" class="seg-btn" data-value="match">Matching</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Question Source</label>
+          <div class="seg-group" id="filter-source">
+            <button type="button" class="seg-btn active" data-value="all">Full Bank</button>
+            <button type="button" class="seg-btn" data-value="mock">60-Q Mock Exam</button>
+            <button type="button" class="seg-btn" data-value="extra">Extra Practice</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-label-row">
+            <label class="filter-label">Topics</label>
+            <div class="mini-actions">
+              <button type="button" id="btn-topics-all" class="link-btn">All</button>
+              <span>&middot;</span>
+              <button type="button" id="btn-topics-postm2" class="link-btn">Paging Onwards</button>
+              <span>&middot;</span>
+              <button type="button" id="btn-topics-none" class="link-btn">Clear</button>
+            </div>
+          </div>
+          <div id="topic-chips" class="chip-groups"></div>
+        </div>
+
+        <div class="filter-row align-center">
+          <div class="filter-group">
+            <label class="filter-label">Number of Questions</label>
+            <div class="seg-group" id="filter-count">
+              <button type="button" class="seg-btn" data-value="10">10</button>
+              <button type="button" class="seg-btn active" data-value="20">20</button>
+              <button type="button" class="seg-btn" data-value="30">30</button>
+              <button type="button" class="seg-btn" data-value="60">60</button>
+              <button type="button" class="seg-btn" data-value="all">All</button>
+            </div>
+          </div>
+
+          <div class="filter-group options-inline">
+            <label class="check-label">
+              <input type="checkbox" id="opt-shuffle" checked />
+              <span>Shuffle order</span>
+            </label>
+            <label class="check-label" id="wrap-missed-only">
+              <input type="checkbox" id="opt-missed-only" />
+              <span>Missed only</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="opt-starred-only" />
+              <span>Starred only</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="start-dock">
+          <button id="btn-start-custom" class="btn-primary btn-lg" type="button">
+            Start Practice Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- TIMED EXAM PRESET BUILDER -->
+      <div id="builder-exam" class="panel hidden">
+        <div class="panel-header">
+          <h2>Pick a Timed Exam</h2>
+          <span class="match-badge">2 minutes per question</span>
+        </div>
+        <p class="panel-sub">No answers are shown until you submit. Flag a question to come back to it. At the end you get your score by topic and an explanation for every question.</p>
+
+        <div class="exam-preset-grid" id="exam-presets">
+          <button type="button" class="preset-card active" data-preset="official">
+            <div class="preset-top">
+              <strong>Mock Exam</strong>
+              <span class="preset-tag">60 Qs &middot; 120 min</span>
+            </div>
+            <p>The full mock exam, in its original order unless you shuffle it below.</p>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="weighted">
+            <div class="preset-top">
+              <strong>Random Final</strong>
+              <span class="preset-tag">60 Qs &middot; 120 min</span>
+            </div>
+            <p>A new random mix each time: about 65% paging onwards and 35% earlier material, like the final.</p>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="mini">
+            <div class="preset-top">
+              <strong>Short Exam</strong>
+              <span class="preset-tag">20 Qs &middot; 40 min</span>
+            </div>
+            <p>A quick one, mostly paging, swapping, locks and concurrency bugs.</p>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="coding">
+            <div class="preset-top">
+              <strong>Code Questions</strong>
+              <span class="preset-tag">20 Qs &middot; 40 min</span>
+            </div>
+            <p>Only questions with C code to read: pointers, <code>malloc</code>, <code>fork</code>, threads and locks.</p>
+          </button>
+        </div>
+
+        <div class="options-inline" style="margin-bottom: 16px;">
+          <label class="check-label">
+            <input type="checkbox" id="opt-exam-shuffle" />
+            <span>Shuffle question order</span>
+          </label>
+        </div>
+
+        <button id="btn-start-exam" class="btn-primary btn-lg" type="button">
+          Start Timed Exam
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PRACTICE QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="view hidden">
+      <div class="session-bar">
+        <button id="quiz-exit" class="ghost-btn" type="button">&larr; Setup</button>
+        <div class="session-progress-wrap">
+          <div class="session-meta">
+            <span id="quiz-counter">1 / 20</span>
+            <span id="quiz-score-live" class="live-score">0 correct</span>
+          </div>
+          <div class="progress-track"><div id="quiz-progress-fill" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <article class="q-card" id="quiz-card">
+        <div class="q-card-top">
+          <div class="q-badges" id="quiz-badges"></div>
+          <span id="quiz-star"></span>
+        </div>
+        <h3 class="q-stem" id="quiz-stem"></h3>
+        <pre class="code-block hidden" id="quiz-code"><code></code></pre>
+        <div class="choices-wrap" id="quiz-choices"></div>
+      </article>
+
+      <div id="quiz-dock" class="quiz-dock" data-state="idle">
+        <div id="quiz-match-actions" class="match-actions hidden">
+          <button id="quiz-check-match" class="btn-primary" type="button">Check Matches</button>
+        </div>
+        <div id="quiz-feedback" class="feedback-box hidden" role="status"></div>
+        <button id="quiz-next" class="btn-primary hidden" type="button">Continue</button>
+      </div>
+      <div class="kbd-hint center hide-xs">Keys: 1 to 4 to answer &middot; Enter to continue</div>
+    </section>
+
+    <!-- ==================== FLASHCARDS VIEW ==================== -->
+    <section id="view-flashcards" class="view hidden">
+      <div class="session-bar">
+        <button id="fc-exit" class="ghost-btn" type="button">&larr; Setup</button>
+        <div class="session-progress-wrap">
+          <div class="session-meta">
+            <span id="fc-counter">Card 1 / 20</span>
+            <span class="fc-tally">
+              <span class="tally-good" id="fc-got">0 Got it</span> &middot;
+              <span class="tally-warn" id="fc-learning">0 Learning</span>
+            </span>
+          </div>
+          <div class="progress-track"><div id="fc-progress-fill" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="fc-controls-top">
+        <label class="check-label">
+          <input type="checkbox" id="fc-show-choices" checked />
+          <span>Show choices on front</span>
+        </label>
+        <button id="fc-shuffle-now" class="ghost-btn sm" type="button">Shuffle Remaining</button>
+      </div>
+
+      <div class="fc-stage">
+        <div id="fc-card" class="fc-card" tabindex="0" role="button" aria-label="Flip flashcard">
+          <div class="fc-face fc-front">
+            <div class="q-badges" id="fc-front-badges"></div>
+            <div class="fc-content">
+              <h3 class="q-stem" id="fc-stem"></h3>
+              <pre class="code-block hidden" id="fc-code"><code></code></pre>
+              <div id="fc-front-choices" class="fc-choices-preview"></div>
+            </div>
+            <div class="fc-flip-hint">Tap the card to see the answer</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="q-badges" id="fc-back-badges"></div>
+            <div class="fc-content">
+              <div class="fc-answer-label">Right answer</div>
+              <div class="fc-answer-main" id="fc-answer"></div>
+              <div class="fc-explanation" id="fc-explanation"></div>
+              <div class="study-ref" id="fc-study-ref"></div>
+            </div>
+            <div class="fc-flip-hint">Tap the card to flip back</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-actions">
+        <button id="fc-btn-learning" class="btn-warn" type="button">&larr; Still Learning</button>
+        <button id="fc-btn-flip" class="btn-secondary" type="button">Flip</button>
+        <button id="fc-btn-got" class="btn-success" type="button">Got It &rarr;</button>
+      </div>
+      <div class="kbd-hint center hide-xs">Keys: Space to flip &middot; &larr; Still Learning &middot; &rarr; Got It</div>
+    </section>
+
+    <!-- ==================== TIMED EXAM VIEW ==================== -->
+    <section id="view-exam" class="view hidden">
+      <div class="exam-bar">
+        <div class="exam-bar-left">
+          <button id="exam-grid-toggle" class="ghost-btn sm" type="button">
+            Grid (<span id="exam-answered-count">0</span>/<span id="exam-total-count">60</span>)
+          </button>
+          <span id="exam-counter" class="exam-counter">Q 1 / 60</span>
+        </div>
+        <div class="exam-bar-right">
+          <button id="exam-timer-btn" class="timer-pill" type="button" title="Click to pause or resume timer">
+            <span id="exam-timer">2:00:00</span>
+          </button>
+          <button id="exam-submit-top" class="btn-primary sm" type="button">Submit</button>
+        </div>
+      </div>
+
+      <article class="q-card">
+        <div class="q-card-top">
+          <div class="q-badges" id="exam-badges"></div>
+          <button id="exam-flag" class="flag-btn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Flag</span>
+          </button>
+        </div>
+        <h3 class="q-stem" id="exam-stem"></h3>
+        <pre class="code-block hidden" id="exam-code"><code></code></pre>
+        <div class="choices-wrap" id="exam-choices"></div>
+      </article>
+
+      <div class="exam-nav">
+        <button id="exam-prev" class="btn-secondary" type="button">&larr; Previous</button>
+        <button id="exam-next" class="btn-primary" type="button">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS / REVIEW VIEW ==================== -->
+    <section id="view-results" class="view hidden">
+      <div class="panel results-hero">
+        <div class="score-ring" id="res-ring">
+          <span class="score-pct" id="res-pct">0%</span>
+          <span class="score-sub" id="res-frac">0 / 0</span>
+        </div>
+        <div class="results-summary">
+          <h2 id="res-title">Session Complete</h2>
+          <p id="res-meta" class="panel-sub"></p>
+          <div class="results-actions">
+            <button id="res-retry-missed" class="btn-primary hidden" type="button">Retry Missed</button>
+            <button id="res-new" class="btn-secondary" type="button">Back to Setup</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="res-topics-panel" class="panel">
+        <h3>Performance by Topic</h3>
+        <div id="res-topic-bars" class="topic-bars"></div>
+      </div>
+
+      <div id="res-review-panel" class="panel">
+        <div class="panel-header">
+          <h3>Question Review</h3>
+          <div class="seg-group sm" id="res-review-filter">
+            <button type="button" class="seg-btn active" data-value="all">All</button>
+            <button type="button" class="seg-btn" data-value="missed">Missed Only</button>
+          </div>
+        </div>
+        <div id="res-review-list" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== QUESTION NAVIGATOR DRAWER (TIMED EXAM) ==================== -->
+  <div id="modal-grid" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="grid-title">
+    <div class="modal-backdrop" data-close="modal-grid"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="grid-title">Question Navigator</h3>
+        <button class="close-btn" type="button" data-close="modal-grid" aria-label="Close">&times;</button>
+      </div>
+      <div class="grid-legend">
+        <span><i class="dot dot-ans"></i> Answered</span>
+        <span><i class="dot dot-flag"></i> Flagged</span>
+        <span><i class="dot dot-empty"></i> Unanswered</span>
+      </div>
+      <div id="exam-nav-grid" class="nav-grid"></div>
+      <div class="modal-footer">
+        <button id="exam-abandon" class="ghost-btn danger" type="button">Exit Without Grading</button>
+        <button id="exam-submit-modal" class="btn-primary" type="button">Submit &amp; Grade Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESOURCES & DISCLAIMER MODAL ==================== -->
+  <div id="modal-resources" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="res-modal-title">
+    <div class="modal-backdrop" data-close="modal-resources"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="res-modal-title">Study Resources &amp; Info</h3>
+        <button class="close-btn" type="button" data-close="modal-resources" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="resource-links">
+          <a class="resource-link" href="https://docs.google.com/document/d/1230UZDI82J3egTsMOMvD9XN2cpHzDbA6wrxDoWZcKfI/edit" target="_blank" rel="noopener">
+            <strong>CS 149 Final: What to Study (Shortlist)</strong>
+            <span>Priority topics, slide numbers &amp; detailed notes &rarr;</span>
+          </a>
+          <a class="resource-link" href="https://docs.google.com/document/d/12USsp2Xi_HgcdG5qOUZROHci2MTO7QU289J9fp79JU8/edit" target="_blank" rel="noopener">
+            <strong>CS 149 Final: Mock Exam (Google Doc)</strong>
+            <span>Printable 60-question practice exam &rarr;</span>
+          </a>
+          <a class="resource-link" href="https://docs.google.com/document/d/18Fv96ieiIta-vrpVJbcoVCtm84Ao8I4xaQjHCGNpVQA/edit" target="_blank" rel="noopener">
+            <strong>CS 149 Final: Mock Exam Answer Key</strong>
+            <span>Full explanations for all 60 questions &rarr;</span>
+          </a>
+          <a class="resource-link" href="https://docs.google.com/presentation/d/1QjqxmMxZjSKIgZ2HoloaS1MbkzPb65wBGSXxkuZqOpg/edit" target="_blank" rel="noopener">
+            <strong>CS 149 Final Review Slides</strong>
+            <span>Review session slide deck &rarr;</span>
+          </a>
+        </div>
+
+        <div class="disclaimer-box-modal">
+          <strong>Disclaimer</strong>
+          <p>This practice tool is intended solely for review and practice purposes. It does not replicate the exact format, difficulty, content, or conditions of the actual CS 149 final exam. Performance here may not accurately reflect performance on the real exam. Use this as a supplementary study aid alongside official lecture slides, Canvas quizzes, assignments, and past midterms.</p>
+        </div>
+
+        <div class="modal-reset-row">
+          <span class="muted-text">Progress is saved locally in your browser only.</span>
+          <button id="btn-reset-stats" class="ghost-btn danger sm" type="button">Reset Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CS 149 Operating Systems &middot; Supplementary Study Tool</span>
+      <button id="btn-footer-disclaimer" class="link-btn" type="button">Disclaimer &amp; Links</button>
+    </div>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+  <script src="flashcards.js"></script>
+  <script src="exam.js"></script>
+</body>
+</html>

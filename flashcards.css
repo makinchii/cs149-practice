@@ -1,0 +1,94 @@
+/* Styles only the flashcards need. They build on the FLASHCARDS section of styles.css. */
+
+/* Both faces sit in the same grid cell, so the card is as tall as the taller face
+   and nothing is clipped, however long the question or the explanation is. */
+.fc-card {
+  display: grid;
+  min-height: 0;
+}
+.fc-face {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 330px;
+}
+.fc-back { overflow-y: visible; }
+.fc-content { min-width: 0; }
+
+/* Used for one frame when the next card comes up, so it does not flip back in view. */
+.fc-card.fc-instant { transition: none; }
+
+/* Front: the star sits on the badge line. */
+.fc-front .q-card-top .q-badges { padding-top: 2px; }
+
+.fc-choice-item { overflow-wrap: anywhere; }
+.fc-choice-item strong { font-weight: 800; color: var(--text-soft); }
+
+/* Matching cards: the terms, then the lettered descriptions. */
+.fc-terms {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+.fc-terms li { margin-bottom: 6px; }
+.fc-choices-preview .match-descs {
+  margin: 6px 0 0;
+  padding-top: 12px;
+  border-top: 2px solid var(--border);
+  font-size: 15px;
+}
+
+/* Back: a matching answer is one line per term. */
+.fc-answer-main { overflow-wrap: anywhere; }
+.fc-answer-main.is-match {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.fc-answer-main.is-match > div + div { margin-top: 8px; }
+.fc-answer-main.is-match strong { font-weight: 800; }
+
+/* The three buttons stay in reach under a long card, like the quiz dock. */
+.fc-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -16px;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 2px solid var(--border);
+}
+
+/* ---------- deck complete ---------- */
+.fc-done { padding: 32px 0 8px; }
+.fc-done h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 800;
+}
+.fc-done p {
+  margin: 0 0 24px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.fc-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#view-flashcards:not(.fc-complete) .fc-done,
+#view-flashcards.fc-complete .fc-controls-top,
+#view-flashcards.fc-complete .fc-stage,
+#view-flashcards.fc-complete .fc-actions,
+#view-flashcards.fc-complete .kbd-hint { display: none; }
+
+@media (max-width: 640px) {
+  .fc-face { padding: 16px; }
+  /* Keeps "Still Learning" on one line next to "Got It". */
+  .fc-actions button { padding: 0 8px; font-size: 14px; }
+  .fc-done-actions > button { flex: 1 1 100%; }
+}

@@ -1,0 +1,55 @@
+/* Styles only the timed exam needs. */
+
+.preset-card:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* The navigator button is plain text, so line its text up with the page edge.
+   No gap, so the count reads "(3/60)" and not "( 3 / 60 )". */
+#exam-grid-toggle { gap: 0; margin-left: -10px; }
+
+/* On a phone the bar does not fit on one line. Navigator, timer and Submit take the
+   first line and the question number sits under them. */
+@media (max-width: 480px) {
+  .exam-bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px 10px;
+  }
+  .exam-bar-left, .exam-bar-right { display: contents; }
+  #exam-grid-toggle { justify-self: start; }
+  .exam-counter { grid-area: 2 / 1 / auto / -1; }
+}
+
+/* The timer is a button: two bars while it runs (press to pause), a triangle while paused. */
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.timer-pill::before {
+  content: "";
+  width: 9px;
+  height: 11px;
+  border: 0 solid currentColor;
+  border-width: 0 3px;
+}
+#view-exam.paused .timer-pill {
+  background: var(--primary-soft);
+  border-color: var(--primary-line);
+  color: var(--primary-text);
+}
+#view-exam.paused .timer-pill::before {
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 6px 0 6px 9px;
+  border-left-color: currentColor;
+}
+
+/* While paused, a note stands in for the question. */
+.exam-paused-note { display: none; }
+#view-exam.paused .exam-paused-note { display: block; }
+#view-exam.paused .q-card,
+#view-exam.paused .exam-nav { display: none; }
+.exam-paused-note h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+.exam-paused-note p { margin: 0 0 18px; font-size: 15.5px; color: var(--text-muted); }
