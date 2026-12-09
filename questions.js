@@ -1852,5 +1852,942 @@ window.QUESTIONS = [
   "ref": "Class 5, slides 9-29",
   "format": "tf",
   "answer": false
+ },
+ {
+  "id": "extra-a-1",
+  "source": "extra",
+  "topic": "Assignment 4",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "In Assignment 4 the parent gives each child a region of `GLOBAL` that holds 50 `NameCountData` entries, and it finds a child's region with the code below. Suppose `mmap` returned the address 10000 (in decimal) for `GLOBAL`, and `sizeof(NameCountData)` is 40 bytes. Children are numbered from 0. What address does `region` hold for child 2 (`i` is 2)?",
+  "code": "\n#define ENTRIES 50\n\nNameCountData *data = (NameCountData *) GLOBAL;\nNameCountData *region = data + i * ENTRIES;\n",
+  "why": "Adding to a `NameCountData *` moves in units of `sizeof(NameCountData)`, not in bytes. Child 2 starts 2 x 50 = 100 entries in, and 100 x 40 = 4000 bytes, so the address is 10000 + 4000 = 14000. 10100 is what you get if you count 100 bytes.",
+  "ref": "Assignment 4 page; Class 15, slide 42; Class 7, slides 47-50",
+  "format": "mc",
+  "choices": [
+   "10080",
+   "10100",
+   "12000",
+   "14000"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-a-2",
+  "source": "extra",
+  "topic": "Assignment 4",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "In Assignment 4 the parent creates `GLOBAL` with the flags `MAP_SHARED | MAP_ANONYMOUS`. Suppose it used `MAP_PRIVATE | MAP_ANONYMOUS` instead. The parent maps the memory and then forks. Each child writes its counts into its region through the mapping it inherited, and the parent reads the regions after `wait`. What does the parent find?",
+  "code": null,
+  "why": "`MAP_SHARED` is what makes one process's writes visible to the other processes that have the mapping. With `MAP_PRIVATE` the child still inherits the mapping, but its updates are not visible to anyone else, so the parent sees only the empty entries it started with.",
+  "ref": "Assignment 4 page; Class 7, slides 48-49",
+  "format": "mc",
+  "choices": [
+   "All the children's counts. Any mapping made before `fork` is shared with the children.",
+   "None of the children's counts. With `MAP_PRIVATE` a child's writes go to its own private copy, so the parent's regions are unchanged.",
+   "Only the counts of the child that exited last, because each child's writes replace the ones before.",
+   "A segmentation fault, because a private mapping is removed from the children at `fork`."
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-a-3",
+  "source": "extra",
+  "topic": "Assignment 4",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "In Assignment 4, a child still has the parent's `mmap` mapping of `GLOBAL` after `fork`, and it also still has that mapping after a successful `execvp`.",
+  "code": null,
+  "why": "`fork` gives the child the parent's mappings, but `exec` replaces the whole address space with the new program, so the mapping is gone. Open file descriptors do survive `exec`. That is why the new program has to reconnect, through a descriptor from `shm_open` or a name passed in `argv`.",
+  "ref": "Assignment 4 page; Class 5, slides 24 and 34; Class 7, slide 54",
+  "format": "tf",
+  "answer": false
+ },
+ {
+  "id": "extra-a-4",
+  "source": "extra",
+  "topic": "Assignment 4",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "In Assignment 4 each child writes an array of `NameCountData` entries into its own fixed-size region of `GLOBAL`. After the children are done, how does the parent know how many entries a child wrote?",
+  "code": null,
+  "why": "Shared memory has no end of file the way a pipe does, and the parent cannot see how far a child got. So every region starts out as empty entries, and the first entry with an empty name (`'\\0'` at index 0) marks the end of the valid data. `wait` returns the child's PID, not a count.",
+  "ref": "Assignment 4 page; Class 7, slides 32 and 45-50",
+  "format": "mc",
+  "choices": [
+   "`wait` returns the number of entries the child wrote.",
+   "It keeps reading until `read` returns 0, the same as with the pipe in Assignment 3.",
+   "It reads entries from the start of the region until it reaches one whose name has length 0.",
+   "`mmap` stores the entry count in a header just before each region."
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-a-5",
+  "source": "extra",
+  "topic": "Assignment 5",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "In Assignment 5 the parent's hash table uses the hash function below to pick a bucket, and each bucket is a linked list. A name that is already in its list gets its count incremented, and a new name gets a new node. The table starts empty, and these names are added in this order: `Tom`, `Jenn`, `Al`, `Tina`, `Tom`. The ASCII values are `'A'` = 65, `'J'` = 74 and `'T'` = 84. How many nodes are in the list of bucket 4 at the end?",
+  "code": "\nint hash(char *name) {\n    return name[0] % 10;\n}\n",
+  "why": "`Tom` and `Tina` hash to 84 % 10 = 4, and `Jenn` hashes to 74 % 10 = 4 as well, so three different names collide in bucket 4 and are chained in one list. `Al` goes to bucket 5 (65 % 10). The second `Tom` is found in the list, so its count goes to 2 and no node is added.",
+  "ref": "Assignment 5 page; Class 20, slides 49-50; C Introduction 3, slide 46",
+  "format": "mc",
+  "choices": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-a-6",
+  "source": "extra",
+  "topic": "Assignment 5",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "In Assignment 5 the table of bucket pointers is grown with the line below. Suppose `realloc` cannot get the memory and fails. What is the problem with this line?",
+  "code": "\n// table is the only pointer to a block of 10 pointers from malloc\ntable = realloc(table, 20 * sizeof(NameCountData *));\n",
+  "why": "When it fails, `realloc` returns NULL and does not free or change the old block. After the assignment `table` is NULL, so the old entries are still allocated but nothing points to them. The safe form is `tmp = realloc(table, ...)`, and then `table = tmp` only if `tmp` is not NULL.",
+  "ref": "Assignment 5 page; Class 15, slides 29-32 and 49-50",
+  "format": "mc",
+  "choices": [
+   "`realloc` returns NULL and leaves the old block allocated. The assignment overwrites the only pointer to that block, so it is leaked. The result should go into a temporary pointer first.",
+   "`realloc` frees the old block when it fails, so `table` becomes a dangling pointer.",
+   "`realloc` returns the old address when it fails, so nothing is lost and the code carries on with a table that is too small.",
+   "The size has to be given as a number of elements, not bytes, so the new block is far too big."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-a-7",
+  "source": "extra",
+  "topic": "Assignment 5",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "In Assignment 5 every node comes from `malloc` and its `name` comes from `strdup`. This code runs at the end to free the hash table (`size` is the number of buckets). What is wrong with it?",
+  "code": "\nfor (int i = 0; i < size; i++) {\n    NameCountData *cur = table[i];\n    while (cur != NULL) {\n        NameCountData *next = cur->next;\n        free(cur);\n        cur = next;\n    }\n}\nfree(table);\n",
+  "why": "`free` releases only the one block it is given. Each `strdup` did its own `malloc`, so each name needs its own `free`, and that has to happen before the node is freed, while `cur->name` can still be read. Saving `next` first is what keeps the loop safe, and `free(table)` frees only the array of pointers.",
+  "ref": "Assignment 5 page; Class 15, slides 16-19, 29-32 and 53",
+  "format": "mc",
+  "choices": [
+   "It reads `cur->next` after `cur` has been freed.",
+   "It never frees the `name` strings, so valgrind reports a leak. `free(cur->name)` has to come before `free(cur)`.",
+   "`free(table)` frees the nodes a second time, which is a double free.",
+   "Nothing. Freeing a node also frees the string its `name` points to."
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-a-8",
+  "source": "extra",
+  "topic": "Assignment 6",
+  "era": "post-m2",
+  "kind": "coding",
+  "stem": "In Assignment 6 one mutex `m` protects the whole hash table, and each thread calls `add_name` for every name it reads. `lookup` returns the node for a name, or NULL if the name is not in the table. `insert` always adds a new node. Two threads call `add_name(\"Tom Wu\")` at the same time, and the name is not in the table yet. What can go wrong?",
+  "code": "\nvoid add_name(char *name) {\n    NameCountData *n = lookup(name);\n    pthread_mutex_lock(&m);\n    if (n != NULL) {\n        n->count++;\n    } else {\n        insert(name);      // new node with count 1\n    }\n    pthread_mutex_unlock(&m);\n}\n",
+  "why": "The look-up and the change that depends on it have to be one critical section. Here `lookup` runs before the lock, so both threads can see that the name is missing and then insert it, one after the other. Moving `pthread_mutex_lock` above the `lookup` line fixes it.",
+  "ref": "Assignment 6 page; Class 21, slides 5-6; Class 20, slides 36-44",
+  "format": "mc",
+  "choices": [
+   "Deadlock. Each thread waits forever for the other one to unlock `m`.",
+   "A lost update. Both threads can run `n->count++` at the same moment.",
+   "Nothing. Every change to the table is made while `m` is held.",
+   "Both threads can get NULL from `lookup` before either one inserts, so the table ends up with two `Tom Wu` nodes that each have a count of 1."
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-a-9",
+  "source": "extra",
+  "topic": "Assignment 6",
+  "era": "post-m2",
+  "kind": "coding",
+  "stem": "This is the `main` of a threaded `countnames` for Assignment 6. `count_file` reads one file and updates the shared table. What is wrong with it?",
+  "code": "\nint main(int argc, char *argv[]) {\n    pthread_t t[argc];\n    for (int i = 1; i < argc; i++) {\n        pthread_create(&t[i], NULL, count_file, argv[i]);\n    }\n    print_table();\n    return 0;\n}\n",
+  "why": "`pthread_create` only starts a thread and returns right away. `main` has to call `pthread_join` on each thread before it prints, or counts will be missing. Each thread gets its own `argv[i]` pointer, copied at the call, so the file names are fine. Sharing `i` would only be a problem if `&i` were passed.",
+  "ref": "Assignment 6 page; Class 19, slides 29-34 and 40",
+  "format": "mc",
+  "choices": [
+   "`main` never calls `pthread_join`. It can print the table before the threads are done, and when `main` returns the process ends and the threads end with it.",
+   "All the threads get the same file name, because they share the variable `i`.",
+   "The threads run one at a time, because `pthread_create` does not return until the new thread has finished.",
+   "`argv[i]` cannot be the last argument, because `pthread_create` only accepts a pointer to a struct."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-a-10",
+  "source": "extra",
+  "topic": "Assignment 6",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "In Assignment 6 the program is run as `./countnames names1.txt missing.txt names2.txt`, and `missing.txt` does not exist. `main` creates one thread per file, joins all three, and then prints the table. The thread for `missing.txt` prints an error message and then calls `exit(1)`. What happens?",
+  "code": null,
+  "why": "`exit` ends the process, and every thread lives inside the process. To stop just one thread, return from its thread function. Then `pthread_join` returns for that thread, the other threads keep counting, and `main` goes on to print the table.",
+  "ref": "Assignment 6 page; Class 19, slide 40; Class 5, slides 36-37",
+  "format": "mc",
+  "choices": [
+   "Only that thread ends. The other two threads finish, and `main` prints their counts.",
+   "That thread ends, and `pthread_join` in `main` returns 1 for it. The other threads are not affected.",
+   "The whole process ends, `main` and any threads that are still running included, so the table is never printed. The thread should return from its function instead.",
+   "Nothing happens until `main` reaches `pthread_join` for that thread, and then only that thread is removed."
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-a-11",
+  "source": "extra",
+  "topic": "Assignment 6",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "In Assignment 4 each child process wrote only inside its own region of `GLOBAL`, so the children needed no lock. In Assignment 6 all the threads update the same hash table, so those updates have to be protected by a mutex.",
+  "code": null,
+  "why": "A race needs two writers on the same data. The Assignment 4 children never wrote to the same bytes, and the parent read the regions only after `wait`. The Assignment 6 threads share one heap and one table, so two threads can change the same count or the same list at the same time unless a lock makes each update atomic.",
+  "ref": "Assignment 6 page; Assignment 4 page; Class 19, slides 6 and 20-24; Class 24, slides 8-12",
+  "format": "tf",
+  "answer": true
+ },
+ {
+  "id": "extra-t-1",
+  "source": "extra",
+  "topic": "Pipes",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "What does the child print? Assume every call succeeds.",
+  "code": "\nint main() {\n    int pfd[2];\n    char msg[8];\n    pipe(pfd);\n    if (fork() == 0) {\n        close(pfd[1]);\n        int got = read(pfd[0], msg, 4);\n        msg[got] = '\\0';\n        printf(\"%d %s\\n\", got, msg);\n        exit(0);\n    }\n    close(pfd[0]);\n    write(pfd[1], \"Sparta\", 6);\n    close(pfd[1]);\n    wait(NULL);\n    return 0;\n}\n",
+  "why": "`read` asks for at most 4 bytes, so it returns 4 even though 6 are waiting in the pipe. A pipe is a queue, so the bytes come out in the order they were written: `Spar`. The last 2 bytes stay in the pipe and are never read.",
+  "ref": "Class 7, slides 18-26; Class 6, slide 46",
+  "format": "mc",
+  "choices": [
+   "`6 Sparta`",
+   "`4 arta`",
+   "`4 Spar`",
+   "`0` and nothing after it"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-t-2",
+  "source": "extra",
+  "topic": "Address spaces",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "While `make` is running, where do the parameter `n`, the pointer `arr`, and the block that `arr` points to live?",
+  "code": "\nint *make(int n) {\n    int *arr = malloc(n * sizeof(int));\n    arr[0] = n;\n    return arr;\n}\n",
+  "why": "Parameters and local variables live in the function's stack frame. `arr` is a local variable, even though the address it holds is a heap address. Only the memory that `malloc` returned is on the heap, which is why it is still there after `make` returns.",
+  "ref": "Class 14, slides 29-36 and 41",
+  "format": "mc",
+  "choices": [
+   "`n` on the stack, `arr` on the heap, the block on the heap",
+   "`n` on the stack, `arr` on the stack, the block on the heap",
+   "`n` in the data segment, `arr` on the stack, the block on the heap",
+   "`n` on the stack, `arr` on the stack, the block on the stack"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-t-3",
+  "source": "extra",
+  "topic": "Concurrent data structures",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A sloppy counter runs on 4 CPUs with threshold S = 5. Each CPU has its own local counter. When a local counter reaches 5, its value is added to the global counter and the local counter is set back to 0. So far the threads on the four CPUs have done 7, 4, 12 and 5 increments. What does the global counter hold, and what is the true total?",
+  "code": null,
+  "why": "Counts move to the global counter 5 at a time. CPU 1 has moved 5 (2 still local), CPU 2 has moved 0 (4 still local), CPU 3 has moved 10 (2 still local) and CPU 4 has moved 5 (0 still local). Global = 5 + 0 + 10 + 5 = 20 and the true total is 7 + 4 + 12 + 5 = 28. The other 8 are still in the local counters, which is why the global value can lag behind.",
+  "ref": "Class 20, slides 30-35",
+  "format": "mc",
+  "choices": [
+   "The global counter holds 20, and the true total is 28.",
+   "The global counter holds 28, and the true total is 28.",
+   "The global counter holds 15, and the true total is 28.",
+   "The global counter holds 8, and the true total is 28."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-t-4",
+  "source": "extra",
+  "topic": "Scheduling",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "Match each MLFQ event with what the scheduler does.",
+  "code": null,
+  "why": "A new job starts at the top (Rule 3). A job that uses a whole time slice looks CPU-bound, so it drops one level (Rule 4a). A job that gives up the CPU early looks interactive, so it keeps its level (Rule 4b). The boost every S puts everything back at the top so long jobs do not starve (Rule 5).",
+  "ref": "Class 11, slides 14-15 and 24-30",
+  "format": "match",
+  "terms": [
+   "A new job enters the system.",
+   "A job runs for its whole time slice without giving up the CPU.",
+   "A job gives up the CPU for I/O before its time slice is up.",
+   "The boost period S has passed."
+  ],
+  "descs": [
+   "Every job in the system is moved to the topmost queue.",
+   "The job stays in the queue it is in.",
+   "The job is placed in the topmost queue.",
+   "The job moves down one queue."
+  ],
+  "answer": [
+   2,
+   3,
+   1,
+   0
+  ]
+ },
+ {
+  "id": "extra-t-5",
+  "source": "extra",
+  "topic": "System calls",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "A program running in user mode calls `read`. The call traps into the kernel, the kernel does the work in kernel (privileged) mode, and then the CPU goes back to user mode and the program continues.",
+  "code": null,
+  "why": "The kernel is the only software that runs in privileged mode, so a system call has to switch the CPU from user mode to kernel mode and back again. Outside of system calls, your own code runs in user mode.",
+  "ref": "Class 6, slides 12-22; Class 9, slide 6",
+  "format": "tf",
+  "answer": true
+ },
+ {
+  "id": "extra-t-6",
+  "source": "extra",
+  "topic": "Free space",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "The free list holds chunks of 32, 12, 50 and 18 bytes, in that order. A request for 14 bytes is served with best fit, and the chosen chunk is split. Ignore headers. What does the free list hold afterwards?",
+  "code": null,
+  "why": "Best fit takes the smallest chunk that is big enough. 12 is too small, so that is the 18-byte chunk. Splitting hands 14 bytes to the caller and leaves 18 - 14 = 4 bytes on the list. First fit would leave 18, 12, 50, 18 and worst fit would leave 32, 12, 36, 18.",
+  "ref": "Class 16, slides 9-11 and 30-36",
+  "format": "mc",
+  "choices": [
+   "18, 12, 50, 18",
+   "32, 12, 36, 18",
+   "32, 12, 50",
+   "32, 12, 50, 4"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-t-7",
+  "source": "extra",
+  "topic": "Signals",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "While this program runs in a terminal, the user presses Ctrl-C once. What happens?",
+  "code": "\nvoid on_int(int sig) {\n    printf(\"not yet\\n\");\n}\n\nint main() {\n    signal(SIGINT, on_int);\n    for (;;) {\n    }\n    return 0;\n}\n",
+  "why": "Ctrl-C sends SIGINT. The default handler would exit the process, but `signal(SIGINT, on_int)` replaced it with `on_int`. The handler runs to completion and then the process resumes where it left off, which is the loop.",
+  "ref": "Class 9, slides 7-15 and 27-36",
+  "format": "mc",
+  "choices": [
+   "The program exits right away and prints nothing.",
+   "It prints not yet and then exits.",
+   "It prints not yet and goes back to the loop, still running.",
+   "It is suspended until the user types `fg`."
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-t-8",
+  "source": "extra",
+  "topic": "Pipes",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "A shell runs `who | sort`. It creates a pipe `pfd` and forks a child for `who`. That child calls `dup2(pfd[1], 1)` and then execs `who`. Why does the output of `who` end up in the pipe?",
+  "code": null,
+  "why": "`dup2(oldfd, newfd)` makes `newfd` a copy of `oldfd`, so after the call descriptor 1 (stdout) is the write end of the pipe. Open descriptors are kept across `exec`, so `who` runs without knowing its stdout is a pipe. The child for `sort` does the same on the other side with `dup2(pfd[0], 0)`.",
+  "ref": "Class 7, slides 10-11 and 16; Class 6, slides 52-54; Class 5, slide 34",
+  "format": "mc",
+  "choices": [
+   "`dup2` makes descriptor 1 refer to the write end of the pipe. `who` still writes to descriptor 1 as it always does, and that now leads into the pipe.",
+   "`dup2` copies everything that was already printed on the terminal into the pipe.",
+   "`exec` notices the pipe and changes `who` so that it calls `write` on `pfd[1]`.",
+   "`dup2(pfd[1], 1)` swaps the two ends of the pipe, so `who` now reads from `pfd[1]`."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-t-9",
+  "source": "extra",
+  "topic": "Booting",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A disk uses MBR partitioning, and its owner wants six partitions on it. Which layout does the MBR partition table allow?",
+  "code": null,
+  "why": "The partition table allows up to four primary partitions, or up to three primary partitions plus one extended partition. The extended partition can be divided into any number of logical partitions, so 3 + 3 = 6 works.",
+  "ref": "Class 28, slides 11-16",
+  "format": "mc",
+  "choices": [
+   "Six primary partitions",
+   "Four primary partitions and two extended partitions",
+   "Three primary partitions and one extended partition that is divided into three logical partitions",
+   "No layout works. An MBR disk can never hold more than four partitions of any kind."
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-t-10",
+  "source": "extra",
+  "topic": "Threads",
+  "era": "post-m2",
+  "kind": "coding",
+  "stem": "Two threads run `tally` together, with no lock. `main` joins both threads and then reads `hits`. Which statement is right?",
+  "code": "\nint hits = 0;\n\nvoid *tally(void *arg) {\n    int mine = 0;\n    for (int i = 0; i < 500; i++) {\n        mine++;\n        hits++;\n    }\n    printf(\"%d\\n\", mine);\n    return NULL;\n}\n",
+  "why": "`mine` and `i` are local variables, and each thread has its own stack, so each thread counts its own 500. `hits` is a global, and globals are shared by all threads, so the two unprotected `hits++` can overlap and lose updates.",
+  "ref": "Class 19, slides 6 and 15-22",
+  "format": "mc",
+  "choices": [
+   "Each thread prints 500, and `hits` is always exactly 1000.",
+   "A thread can print less than 500, and `hits` is always exactly 1000.",
+   "A thread can print more than 500, because both threads add to the same `mine`.",
+   "Each thread prints 500, but `hits` can end up less than 1000."
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-t-11",
+  "source": "extra",
+  "topic": "Concurrent data structures",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "Giving every node of a linked list its own lock (hand-over-hand locking) always makes list operations faster than using one lock for the whole list.",
+  "code": null,
+  "why": "Per-node locks let more threads work in the list at once, but a traversal now has to acquire and release a lock at every node. In practice that overhead can cancel the gain, so more locks does not always mean faster.",
+  "ref": "Class 20, slides 45-48",
+  "format": "tf",
+  "answer": false
+ },
+ {
+  "id": "extra-t-12",
+  "source": "extra",
+  "topic": "Scheduling",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "Jobs J1, J2, J3 and J4 arrive at time 0 in that order. They need 9, 4, 6 and 5 seconds of CPU time. The scheduler is Round Robin with a 3-second time slice. What is the average response time?",
+  "code": null,
+  "why": "Response time is the time a job first runs minus the time it arrived. With a 3-second slice the jobs first run at 0, 3, 6 and 9, so the average is (0 + 3 + 6 + 9) / 4 = 4.5. FIFO would start them at 0, 9, 13 and 19, which gives 10.25.",
+  "ref": "Class 10, slides 42-50",
+  "format": "mc",
+  "choices": [
+   "3 seconds",
+   "4.5 seconds",
+   "7.5 seconds",
+   "10.25 seconds"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-t-13",
+  "source": "extra",
+  "topic": "Address spaces",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "Two unrelated programs are running at the same time. Each one prints the address of one of its own local variables with `%p`, and both print `0x7ffd4c2a1b3c`. What does that tell you?",
+  "code": null,
+  "why": "Every address a running program can see or print is a virtual address inside its own address space. The same virtual address in two processes is translated to different physical memory, which is how processes are kept apart.",
+  "ref": "Class 14, slides 24-31",
+  "format": "mc",
+  "choices": [
+   "The two variables are stored in the same bytes of RAM, so one program can overwrite the other's variable.",
+   "One of the programs has a bug, because the OS never lets two processes use the same address.",
+   "The two programs must be parent and child, because only `fork` can give two processes the same address.",
+   "Nothing is wrong. The addresses a program prints are virtual, and the OS maps each process's virtual addresses to its own physical memory."
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-t-14",
+  "source": "extra",
+  "topic": "Hard disks",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "File A and file B are the same size and on the same hard disk. A's sectors sit next to each other along one track. B is fragmented, so its sectors are scattered over many tracks. Reading all of B takes much longer. Where does the extra time go?",
+  "code": null,
+  "why": "One I/O costs seek time plus rotational delay plus transfer time. For sectors in a row the seek and the wait are paid about once and then the data comes straight off the track. For scattered sectors they are paid again and again, and they are the slow mechanical parts. The transfer time is about the same for both files.",
+  "ref": "Class 25, slides 19 and 28-35",
+  "format": "mc",
+  "choices": [
+   "Into extra seeks and rotational delays. For each scattered piece the arm has to move to another track and then wait for the sector to come around.",
+   "Into transfer time. The head reads the bytes of a scattered sector more slowly than the bytes of a sector that follows the last one.",
+   "Into the spindle. The platters have to slow down every time the arm moves.",
+   "Into the CPU. A fragmented file has more bytes to copy into memory."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-t-15",
+  "source": "extra",
+  "topic": "Pipes",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "A parent calls `fork()` first. After that, the parent and the child each call `pipe(pfd)`. The two processes now share one pipe, so what the parent writes to `pfd[1]` the child can read from `pfd[0]`.",
+  "code": null,
+  "why": "Each call to `pipe` makes a new, separate pipe, so here each process has a pipe that only it can reach. The pipe has to be created before the `fork`, so that the child inherits the same two descriptors.",
+  "ref": "Class 7, slides 19-21 and 39",
+  "format": "tf",
+  "answer": false
+ },
+ {
+  "id": "extra-t-16",
+  "source": "extra",
+  "topic": "Semaphores",
+  "era": "post-m2",
+  "kind": "coding",
+  "stem": "Nine threads run `guest` at the same time. What is the largest number of threads that can be inside `stay()` at the same moment?",
+  "code": "\nsem_t rooms;    // counter starts at 4\n\nvoid *guest(void *arg) {\n    sem_wait(&rooms);\n    stay();\n    sem_post(&rooms);\n    return NULL;\n}\n",
+  "why": "Each `sem_wait` takes 1 off the counter and each `sem_post` puts 1 back, so the counter is the number of free rooms. The first four threads get in and bring it to 0. The other five wait in `sem_wait` until a thread leaves and posts. A semaphore that starts at N lets at most N threads in at once.",
+  "ref": "Class 22, slides 19-21",
+  "format": "mc",
+  "choices": [
+   "1",
+   "4",
+   "5",
+   "9"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-p-1",
+  "source": "extra",
+  "topic": "Paging",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A system uses 18-bit virtual addresses and 256-byte pages. Each page table entry takes 4 bytes. How much memory does the linear page table of one process need?",
+  "code": null,
+  "why": "256 = 2^8, so the offset takes 8 bits and the VPN gets 18 - 8 = 10 bits. That is 2^10 = 1024 entries, and 1024 x 4 bytes = 4096 bytes. 1,024 forgets the entry size, and the two big numbers count one entry per address and not one per page.",
+  "ref": "Class 17, slides 22-38 and 46-47",
+  "format": "mc",
+  "choices": [
+   "1,024 bytes",
+   "4,096 bytes",
+   "262,144 bytes",
+   "1,048,576 bytes"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-p-2",
+  "source": "extra",
+  "topic": "Processes",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "Assume every `fork` succeeds and that all the children have finished by the time the parent reaches `sleep(45)`. While the parent is in that sleep, how many of its children are zombies?",
+  "code": "\nint main() {\n    int made = 0;\n    while (made < 6) {\n        pid_t p = fork();\n        if (p == 0) {\n            return 0;         // the child is done right away\n        }\n        made++;\n    }\n    for (int r = 0; r < 4; r++) {\n        wait(NULL);\n    }\n    sleep(45);\n    return 0;\n}\n",
+  "why": "The loop makes 6 children and each one exits right away. Each `wait(NULL)` collects exactly one finished child, so 4 are cleaned up. The other 2 have ended but nobody has called `wait` for them, so they stay zombies until the parent exits.",
+  "ref": "Class 5, slides 19 and 37; Class 8, slides 13-16",
+  "format": "mc",
+  "choices": [
+   "0",
+   "2",
+   "4",
+   "6"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-p-3",
+  "source": "extra",
+  "topic": "Threads",
+  "era": "post-m2",
+  "kind": "coding",
+  "stem": "`main` wants the sum that the thread computed. What is the bug?",
+  "code": "\nint nums[3] = {4, 9, 2};\n\nvoid *add_up(void *arg) {\n    int *a = (int *) arg;\n    int sum = a[0] + a[1] + a[2];\n    return &sum;\n}\n\nint main() {\n    pthread_t th;\n    int *out;\n    pthread_create(&th, NULL, add_up, nums);\n    pthread_join(th, (void **) &out);\n    printf(\"%d\\n\", *out);\n    return 0;\n}\n",
+  "why": "A thread function's local variables are on that thread's stack and are deallocated when it returns. `pthread_join` only copies the returned pointer into `out`, so the memory it points to has to outlive the thread. That means the heap.",
+  "ref": "Class 19, slides 32-39",
+  "format": "mc",
+  "choices": [
+   "`sum` lives on the thread's own stack, which is gone once the thread returns, so `out` is a dangling pointer. The thread should `malloc` an `int`, store the sum there and return that pointer.",
+   "`pthread_join` cannot hand back a value from a thread. The sum has to be stored in a global variable.",
+   "`main` has to call `malloc` for `out` before `pthread_join`, or the join has nowhere to put the sum.",
+   "Nothing is wrong. `pthread_join` waits for the thread, so it always prints 15."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-p-4",
+  "source": "extra",
+  "topic": "Paging",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "Pages are 8 KB (8192 bytes, which is 2^13). `addr` holds a virtual address somewhere inside a page. Which expression always gives an address inside the very next page?",
+  "code": null,
+  "why": "Adding exactly one page size keeps the offset and raises the page number by 1, so the result is always in the next page. `addr + 4096` moves only half a page, so it can stay in the same page. `addr >> 13` does not move at all. It gives the page number.",
+  "ref": "Class 17, slides 27 and 36-37",
+  "format": "mc",
+  "choices": [
+   "`addr + 13`",
+   "`addr >> 13`",
+   "`addr + 4096`",
+   "`addr + 8192`"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-p-5",
+  "source": "extra",
+  "topic": "Swapping",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "Under FIFO page replacement, a page that the program uses all the time can still be the one that gets evicted.",
+  "code": null,
+  "why": "FIFO evicts the page that was loaded longest ago. It does not look at how often or how recently a page was used, so a busy page that came in early is thrown out anyway and then faults right back in.",
+  "ref": "Class 29, slides 26-27",
+  "format": "tf",
+  "answer": true
+ },
+ {
+  "id": "extra-p-6",
+  "source": "extra",
+  "topic": "Signals",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "What does this program print? No other signal is sent to it.",
+  "code": "\nvoid on_usr(int sig) {\n    printf(\"two\\n\");\n}\n\nint main() {\n    signal(SIGINT, SIG_IGN);\n    signal(SIGUSR1, on_usr);\n    printf(\"one\\n\");\n    raise(SIGINT);\n    raise(SIGUSR1);\n    printf(\"three\\n\");\n    return 0;\n}\n",
+  "why": "`raise` sends a signal to the calling process itself. SIGINT is set to `SIG_IGN`, so it is ignored. SIGUSR1 has a handler, so `on_usr` runs to the end and then `main` carries on where it left off.",
+  "ref": "Class 9, slides 7, 25-27, 36 and 42",
+  "format": "mc",
+  "choices": [
+   "one, and then the process is ended by SIGINT",
+   "one, three",
+   "one, two, three",
+   "one, two, and then the process ends because a handler ran"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-p-7",
+  "source": "extra",
+  "topic": "Condition variables",
+  "era": "post-m2",
+  "kind": "coding",
+  "stem": "A bounded buffer holds at most `CAP` items. Producer threads call `maker` and consumer threads call `taker`. `mtx` is a mutex, and `has_room` and `has_item` are condition variables. Which conditions belong at X and Y?",
+  "code": "\nint used = 0;                    // items in the buffer now\n\nvoid maker(void) {\n    pthread_mutex_lock(&mtx);\n    while ( /* X */ )\n        pthread_cond_wait(&has_room, &mtx);\n    add_item();                  // used++\n    pthread_cond_signal(&has_item);\n    pthread_mutex_unlock(&mtx);\n}\n\nvoid taker(void) {\n    pthread_mutex_lock(&mtx);\n    while ( /* Y */ )\n        pthread_cond_wait(&has_item, &mtx);\n    remove_item();               // used--\n    pthread_cond_signal(&has_room);\n    pthread_mutex_unlock(&mtx);\n}\n",
+  "why": "The `while` condition says when to sleep. A producer has to wait while the buffer is full (`used == CAP`), and a consumer has to wait while it is empty (`used == 0`). The other choices make a thread sleep when it could go ahead, or go ahead when it should sleep.",
+  "ref": "Class 22, slides 35-37",
+  "format": "mc",
+  "choices": [
+   "X: `used == 0`, Y: `used == CAP`",
+   "X: `used == CAP`, Y: `used == CAP`",
+   "X: `used != CAP`, Y: `used != 0`",
+   "X: `used == CAP`, Y: `used == 0`"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-p-8",
+  "source": "extra",
+  "topic": "Scheduling",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "Three jobs arrive at time 0 and run under FIFO. L needs 30 seconds, and S1 and S2 need 3 seconds each. What is the average turnaround time if the queue order is L, S1, S2, and what is it if the order is S1, S2, L?",
+  "code": null,
+  "why": "With L first the jobs finish at 30, 33 and 36, so the average is 99 / 3 = 33. With L last they finish at 3, 6 and 36, so it is 45 / 3 = 15. Short jobs stuck behind a long one is the weak spot of FIFO, and putting the short jobs first is what SJF does.",
+  "ref": "Class 10, slides 25-33",
+  "format": "mc",
+  "choices": [
+   "33 seconds, then 15 seconds",
+   "33 seconds both times, because the total amount of work is the same",
+   "12 seconds both times",
+   "15 seconds, then 33 seconds"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-p-9",
+  "source": "extra",
+  "topic": "Concurrency bugs",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A server used one mutex for all five of its shared tables. To let more threads work at once, it now has one mutex per table, and some requests need two tables at the same time. Which problem can show up now that could not happen with the single mutex?",
+  "code": null,
+  "why": "With one mutex a thread never holds a lock while it waits for another one, so no cycle can form. With several, thread 1 can hold table A's mutex and want B's while thread 2 holds B's and wants A's. The fix is to take the mutexes in the same fixed order everywhere.",
+  "ref": "Class 20, slide 13; Class 21, slides 14-17",
+  "format": "mc",
+  "choices": [
+   "A race condition inside one table, because a per-table mutex protects less than a global one.",
+   "Starvation, which is impossible when a program has only one mutex.",
+   "Deadlock, if two threads lock the same two tables in opposite orders and each waits for the other.",
+   "An order violation, because threads can no longer tell which table was locked first."
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-p-10",
+  "source": "extra",
+  "topic": "Paging",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "The OS keeps a separate frame table for each process, just as it keeps a separate page table for each process.",
+  "code": null,
+  "why": "Each process has its own page table, but physical memory is one resource shared by all of them. The kernel keeps a single frame table that records which frames are in use and which are free.",
+  "ref": "Class 17, slides 39-45",
+  "format": "tf",
+  "answer": false
+ },
+ {
+  "id": "extra-p-11",
+  "source": "extra",
+  "topic": "System calls",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "The file `audit.txt` already exists and holds the 3 characters `abc`. What does it hold after this code runs? Assume every call succeeds.",
+  "code": "\nint fd = open(\"audit.txt\", O_WRONLY | O_TRUNC);\nwrite(fd, \"xy\", 2);\nclose(fd);\n\nfd = open(\"audit.txt\", O_WRONLY | O_APPEND);\nwrite(fd, \"z\", 1);\nclose(fd);\n",
+  "why": "`O_TRUNC` cuts the existing file down to length 0, so after the first write it holds `xy`. `O_APPEND` makes every write go to the end of the file, so `z` lands after `xy`. Without `O_APPEND` the second write would start at offset 0.",
+  "ref": "Class 6, slides 24, 27 and 44-47",
+  "format": "mc",
+  "choices": [
+   "`abcxyz`",
+   "`xycz`",
+   "`zy`",
+   "`xyz`"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-p-12",
+  "source": "extra",
+  "topic": "Swapping",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "Match each swapping term with its description.",
+  "code": null,
+  "why": "Prefetching and clustering both cut disk overhead: one reads pages early and the other batches writes. The swap daemon frees frames in the background so a few are always available. Thrashing is what happens when memory is so short that swapping never stops.",
+  "ref": "Class 29, slides 21, 39 and 49-52",
+  "format": "match",
+  "terms": [
+   "Prefetching",
+   "Clustering (grouping) of writes",
+   "Thrashing",
+   "Swap daemon (page daemon)"
+  ],
+  "descs": [
+   "Several pages that are waiting to go out to disk are collected and written in one large write.",
+   "Page faults are almost constant and little real work gets done, because the running processes need more memory than the machine has.",
+   "A background thread that starts evicting pages when the number of free frames drops too low.",
+   "The OS guesses that a page will be needed soon and brings it into memory ahead of time."
+  ],
+  "answer": [
+   3,
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "extra-p-13",
+  "source": "extra",
+  "topic": "Locks",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "Which of these programs needs a mutex to be correct?",
+  "code": null,
+  "why": "A lock is needed only where two threads can reach the same data and at least one of them changes it. The two threads share the list. Local arrays are on each thread's own stack, a forked child has its own copy of the globals, and a single thread has nobody to race with.",
+  "ref": "Class 19, slides 6, 20 and 43; Class 24, slides 8 and 12",
+  "format": "mc",
+  "choices": [
+   "Two threads that each add nodes to the same linked list.",
+   "Two threads that each add up the numbers in their own local array and print their own sum.",
+   "A parent and the child it made with `fork`, each adding 1 to its own copy of a global counter.",
+   "A process with only one thread that adds 1 to a global counter in a loop."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-p-14",
+  "source": "extra",
+  "topic": "C basics",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "What does this code print?",
+  "code": "\nchar w[] = \"planet\";\nw[4] = '\\0';\nprintf(\"%d %d\\n\", (int) strlen(w), (int) sizeof(w));\n",
+  "why": "The literal has 6 letters plus the `'\\0'` that C adds, so the array is 7 bytes, and `sizeof(w)` stays 7 whatever is stored in it. `strlen` counts characters up to the first `'\\0'`, which is now at index 4, so it returns 4.",
+  "ref": "C Introduction 3, slides 5-6 and 14-16; Class 15, slides 12-15",
+  "format": "mc",
+  "choices": [
+   "6 7",
+   "4 5",
+   "6 6",
+   "4 7"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-p-15",
+  "source": "extra",
+  "topic": "Hard disks",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "The disk head is over track 50. Four requests are waiting, and they arrived in this order: track 90, track 12, track 61, track 44. Which request does an SSTF (Shortest Seek Time First) disk scheduler serve next?",
+  "code": null,
+  "why": "SSTF picks the request on the track nearest to where the head is now. The distances from track 50 are 40, 38, 11 and 6 tracks, so track 44 wins. Arrival order does not matter, or track 90 would go first.",
+  "ref": "Class 25, slide 32",
+  "format": "mc",
+  "choices": [
+   "Track 12",
+   "Track 44",
+   "Track 61",
+   "Track 90"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-p-16",
+  "source": "extra",
+  "topic": "Paging",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A C program calls `malloc(64)`. Two mechanisms help turn that into usable memory: the free list and paging. Who runs each one?",
+  "code": null,
+  "why": "`malloc` and `free` hand out chunks inside the heap, which is part of the process's virtual address space. Paging sits below that: the OS and the hardware map virtual pages to physical frames, and the library never sees it.",
+  "ref": "Class 17, slides 6 and 31; Class 16, slide 45",
+  "format": "mc",
+  "choices": [
+   "The free list is kept by the `malloc` library inside the process. Paging is done by the OS together with the hardware.",
+   "Both are run by the `malloc` library, which also picks the physical frames for the heap.",
+   "The free list is kept by the hardware, and paging is done by the `malloc` library inside the process.",
+   "Both are set up by the compiler when the program is built, so nothing happens at run time."
+  ],
+  "answer": 0
+ },
+ {
+  "id": "extra-p-17",
+  "source": "extra",
+  "topic": "Processes",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "What does this program print? Assume `fork` succeeds.",
+  "code": "\nint main() {\n    int st;\n    pid_t kid = fork();\n    if (kid == 0) {\n        printf(\"A\\n\");\n        exit(3);\n        printf(\"B\\n\");\n    }\n    waitpid(kid, &st, 0);\n    if (WIFEXITED(st)) {\n        printf(\"C%d\\n\", WEXITSTATUS(st) + 4);\n    }\n    return 0;\n}\n",
+  "why": "`exit(3)` ends the child, so B is never printed. `waitpid` makes the parent wait for the child. `WIFEXITED` is true because the child ended by calling `exit`, and `WEXITSTATUS` gives back the 3, so the parent prints C and 3 + 4 = 7.",
+  "ref": "Class 5, slides 18-21 and 36-37",
+  "format": "mc",
+  "choices": [
+   "A, then B, then C7",
+   "A, then C3",
+   "A, then C7",
+   "A and nothing else, because a nonzero exit code makes `WIFEXITED` false"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-p-18",
+  "source": "extra",
+  "topic": "Threads",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A machine has one CPU. Thread T1 is running inside a critical section and holds mutex `m`. Thread T2 has called `pthread_mutex_lock(&m)` and has not come back from the call. Thread T3 has nothing to wait for, but the scheduler has not picked it yet. Which states are T2 and T3 in?",
+  "code": null,
+  "why": "`pthread_mutex_lock` does not return until the caller has the lock, so T2 is blocked and cannot be scheduled until T1 unlocks `m`. T3 could run right now and is only waiting for its turn on the CPU, which is the ready state.",
+  "ref": "Class 19, slides 8-9, 42 and 53; Class 10, slides 4-5",
+  "format": "mc",
+  "choices": [
+   "T2 is ready and T3 is blocked.",
+   "T2 is running and T3 is ready.",
+   "T2 is blocked and T3 is ready.",
+   "T2 and T3 are both blocked."
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-p-19",
+  "source": "extra",
+  "topic": "Free space",
+  "era": "earlier",
+  "kind": "conceptual",
+  "stem": "Compaction (moving memory contents so that the free space ends up in one large block) is a fix for internal fragmentation.",
+  "code": null,
+  "why": "Compaction deals with external fragmentation, where the free memory is broken into small pieces between allocated blocks. Internal fragmentation is unused space inside an allocated block or page, and moving blocks around does not give it back.",
+  "ref": "Class 16, slides 26-29 and 56-57; Class 17, slide 10",
+  "format": "tf",
+  "answer": false
+ },
+ {
+  "id": "extra-p-20",
+  "source": "extra",
+  "topic": "Files and directories",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "`ls -l notes.txt` prints `-rw-r----- 1 dana staff 2048 Dec 1 09:30 notes.txt`. Which of these can you NOT find out from that line?",
+  "code": null,
+  "why": "`ls -l` shows the permissions, the link count, the owner, the group, the size, the modification time and the name. The inode number is not in that list. `ls -i` or `stat` prints it.",
+  "ref": "Class 26, slides 44-46 and 51",
+  "format": "mc",
+  "choices": [
+   "Who owns the file and what the owner is allowed to do with it",
+   "The size of the file in bytes",
+   "The inode number of the file",
+   "When the file was last modified"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "extra-p-21",
+  "source": "extra",
+  "topic": "Memory API",
+  "era": "earlier",
+  "kind": "coding",
+  "stem": "What is wrong at line X and at line Y? Assume `malloc` succeeds.",
+  "code": "\nint *a = malloc(sizeof(int));\nint *b = a;\n*a = 7;\nfree(a);\nprintf(\"%d\\n\", *b);     // line X\nfree(b);                // line Y\n",
+  "why": "`b = a` copies the address and not the block, so there is only one block. After `free(a)` both pointers are dangling, so `*b` is an invalid read and `free(b)` frees a block that is already free. The rule is one `free` per `malloc`, not one per pointer.",
+  "ref": "Class 15, slides 16-20, 33 and 53-55",
+  "format": "mc",
+  "choices": [
+   "X is fine, because `b` is a separate pointer. Y leaks the block that `a` pointed to.",
+   "X reads memory that was already freed (a dangling pointer). Y frees the same block a second time (a double free).",
+   "X is a memory leak. Y is correct, because every pointer needs its own `free`.",
+   "Both lines are fine. `free(a)` only releases `a`, and `b` still owns a copy of the block."
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-p-22",
+  "source": "extra",
+  "topic": "Swapping",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "LRU usually does better than FIFO, yet real systems use an approximation of it (such as the clock algorithm) and not exact LRU. Why?",
+  "code": null,
+  "why": "To know the least recently used page exactly, the system would have to do some accounting on every access, for example moving the page in a list each time. The approximation only needs the used bit that the hardware already sets. Needing the future is the problem with the optimal policy, not with LRU.",
+  "ref": "Class 29, slides 32-37",
+  "format": "mc",
+  "choices": [
+   "Exact LRU needs to know which pages will be used in the future.",
+   "Exact LRU gives more page faults than picking a page at random.",
+   "Exact LRU only works when a single process is running.",
+   "Exact LRU has to update its records on every memory reference, which costs too much."
+  ],
+  "answer": 3
+ },
+ {
+  "id": "extra-p-23",
+  "source": "extra",
+  "topic": "Booting",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "A student wants one hard disk to hold Windows and Linux, each with its own file system, plus a swap area for Linux. What has to be done to the disk to make that possible?",
+  "code": null,
+  "why": "Partitioning splits one physical disk into separate areas that can each hold its own OS, file system or swap space. The partition table in the MBR records each partition and which one is active for booting.",
+  "ref": "Class 28, slides 3-5 and 11-15",
+  "format": "mc",
+  "choices": [
+   "Defragment it, so that each operating system gets sectors that sit next to each other.",
+   "Partition it: divide it into separate areas, each listed in the partition table, and put one OS, file system or swap space in each.",
+   "Low-level format it again, so that every track is cut into more sectors than before.",
+   "Nothing. Two operating systems can share one file system as long as they use different directories."
+  ],
+  "answer": 1
+ },
+ {
+  "id": "extra-p-24",
+  "source": "extra",
+  "topic": "Files and directories",
+  "era": "post-m2",
+  "kind": "conceptual",
+  "stem": "On UNIX, a device such as a terminal or a disk shows up as a file, so a program can use the same `read` and `write` calls on it that it uses on an ordinary file.",
+  "code": null,
+  "why": "All I/O in UNIX goes through the file interface. Writing to a device file such as `/dev/tty` puts text on the terminal, and standard input, output and error are just file descriptors 0, 1 and 2.",
+  "ref": "Class 8, slides 4-6; Class 26, slide 80",
+  "format": "tf",
+  "answer": true
  }
 ];
