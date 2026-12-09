@@ -56,8 +56,9 @@
   position: sticky;
   bottom: 0;
   z-index: 5;
-  margin: 0 -16px;
-  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  /* Runs the full width of the window; the content stays in the page column. */
+  margin: 0 calc(50% - 50vw);
+  padding: 14px calc(50vw - 50%) calc(16px + env(safe-area-inset-bottom));
   background: var(--bg);
   border-top: 2px solid var(--border);
 }
